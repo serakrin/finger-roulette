@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090817">
+<meta name="description" content="A neon finger roulette game for friends sharing one phone.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Finger Roulette</title>
+<style>
+:root{color-scheme:dark;--bg:#090817;--panel:#141329;--muted:#9a96b8;--cyan:#4df6ff;--pink:#ff4fd8;--violet:#9b7bff;--green:#73ffb0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff;touch-action:none}
+body{background:radial-gradient(ellipse at 50% 35%,#211744 0%,#100e24 43%,#080713 100%)}
+.app{height:100dvh;min-height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px);gap:12px;max-width:760px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0}
+.brand{font-size:clamp(20px,5vw,26px);font-weight:900;letter-spacing:.08em;text-shadow:0 0 18px #a36dff}
+.brand span{color:var(--cyan)}
+.pill{border:1px solid #ffffff25;background:#ffffff0b;color:#c8c3e6;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:750;letter-spacing:.06em}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-shrink:0}
+.mode{border:1px solid #ffffff20;background:#ffffff0a;color:#aaa5c9;border-radius:14px;padding:10px 15px;font-size:13px;font-weight:800}
+.mode.active{color:#fff;border-color:#9c7cff;background:#9c7cff25;box-shadow:0 0 16px #9b7bff30}
+.board{position:relative;flex:1;min-height:0;border:1px solid #a68aff45;border-radius:28px;overflow:hidden;background:linear-gradient(145deg,#19142eaa,#0b0b1cdd);box-shadow:inset 0 0 45px #8a58ff12,0 0 30px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none}
+.board:before{content:"";position:absolute;inset:10px;border:1px solid #ffffff0b;border-radius:20px;pointer-events:none}
+.hint{position:absolute;top:20px;left:14px;right:14px;text-align:center;color:#aaa5c7;font-size:13px;letter-spacing:.02em;pointer-events:none}
+.fingers{width:100%;height:100%;display:flex;align-content:center;justify-content:center;align-items:center;flex-wrap:wrap;gap:clamp(10px,3vw,20px);padding:56px 18px 26px;z-index:1;pointer-events:none}
+.finger{width:clamp(76px,19vw,112px);height:clamp(76px,19vw,112px);border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 35% 30%,#ffffff24,#4df6ff12 50%,#4df6ff06);border:2px solid var(--cyan);box-shadow:0 0 12px #4df6ff80,inset 0 0 18px #4df6ff25;animation:pop .18s ease-out}
+.finger:nth-child(3n+2){border-color:var(--pink);box-shadow:0 0 12px #ff4fd880,inset 0 0 18px #ff4fd825}
+.finger:nth-child(3n){border-color:var(--violet);box-shadow:0 0 12px #9b7bff80,inset 0 0 18px #9b7bff25}
+.finger b{font-size:clamp(25px,7vw,38px);font-weight:900;text-shadow:0 0 16px currentColor}
+@keyframes pop{from{transform:scale(.7);opacity:.2}to{transform:scale(1);opacity:1}}
+.status{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:#b9b3d5;font-size:13px;pointer-events:none;z-index:2}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;background:#08071666;backdrop-filter:blur(3px);z-index:4;font-size:clamp(100px,32vw,190px);font-weight:1000;color:white;text-shadow:0 0 22px var(--cyan),0 0 60px var(--pink);animation:count .85s ease-in-out}
+@keyframes count{0%{transform:scale(.55);opacity:0}35%{opacity:1}100%{transform:scale(1.1);opacity:1}}
+.result{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#090817eF;z-index:5;text-align:center;padding:24px}
+.result small{color:var(--cyan);font-weight:900;letter-spacing:.2em}
+.result strong{font-size:clamp(30px,9vw,54px);text-shadow:0 0 24px var(--pink)}
+.result p{color:#bcb6d8;margin:0}
+.actions{display:flex;gap:10px;justify-content:center;flex-shrink:0}
+.action{border:0;border-radius:16px;padding:14px 20px;font-weight:900;font-size:14px;color:#090817;background:linear-gradient(100deg,var(--cyan),#a6a0ff);box-shadow:0 5px 22px #4df6ff35}
+.action.secondary{color:#e8e4ff;background:#ffffff12;border:1px solid #ffffff24;box-shadow:none}
+.footer{font-size:11px;color:#77728f;text-align:center;flex-shrink:0}
+@media(min-height:780px){.app{gap:16px}.board{border-radius:32px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand">FINGER <span>ROULETTE</span></div><div class="pill" id="countLabel">0 FINGERS</div></header>
+<nav class="toolbar" aria-label="Game mode">
+<button class="mode active" data-mode="winner">ONE WINNER</button>
+<button class="mode" data-mode="elimination">ELIMINATION</button>
+</nav>
+<section class="board" id="board" aria-label="Touch playing area">
+<div class="hint" id="hint">Everyone place one finger on the board</div>
+<div class="fingers" id="fingers"></div>
+<div class="status" id="status">Waiting for fingers…</div>
+<div id="overlay"></div>
+</section>
+<div class="actions"><button class="action secondary" id="reset">RESET</button><button class="action" id="start">START NOW</button></div>
+<div class="footer">Place your fingers · pause briefly · let the roulette choose</div>
+</main>
+<script>
+(()=> {
+const board=document.querySelector('#board'), fingersEl=document.querySelector('#fingers'), overlay=document.querySelector('#overlay');
+const countLabel=document.querySelector('#countLabel'),hint=document.querySelector('#hint'),status=document.querySelector('#status');
+const startBtn=document.querySelector('#start'),resetBtn=document.querySelector('#reset'),modeBtns=[...document.querySelectorAll('.mode')];
+let active=new Map(),mode='winner',timer=null,countTimer=null,phase='idle',round=0,eliminated=0;
+const colors=['#4df6ff','#ff4fd8','#9b7bff','#73ffb0','#ffb45c','#70a5ff','#ff7894','#c4ff63','#e58bff','#ffe66d'];
+function render(){
+ fingersEl.innerHTML='';
+ [...active.keys()].forEach((id,i)=>{const d=document.createElement('div');d.className='finger';d.style.setProperty('--c',colors[i%colors.length]);d.innerHTML='<b>'+(i+1)+'</b>';fingersEl.append(d)});
+ countLabel.textContent=active.size+' FINGER'+(active.size===1?'':'S');
+ status.textContent=active.size?active.size+' finger'+(active.size===1?'':'s')+' in play':'Waiting for fingers…';
+ hint.textContent=active.size?'Hold still — choosing soon':'Everyone place one finger on the board';
+}
+function clearTimers(){clearTimeout(timer);clearInterval(countTimer);timer=null;countTimer=null}
+function hideOverlay(){overlay.innerHTML=''}
+function cancelRound(){clearTimers();if(phase==='countdown'){phase='idle';hideOverlay();status.textContent='Finger added — countdown reset';}}
+function schedule(){clearTimeout(timer);if(active.size===0||phase==='result')return;timer=setTimeout(()=>countdown(),650)}
+function countdown(){
+ if(active.size===0||phase==='result')return;
+ clearTimers();phase='countdown';let n=3;overlay.innerHTML='<div class="countdown">'+n+'</div>';
+ countTimer=setInterval(()=>{n--;if(n>0){overlay.innerHTML='<div class="countdown">'+n+'</div>'}else{clearInterval(countTimer);countTimer=null;choose()}},850);
+}
+function choose(){
+ if(!active.size)return;
+ phase='result';const count=active.size;const winner=Math.floor(Math.random()*count)+1;
+ const title=mode==='winner'?'FINGER '+winner+' WINS':'FINGER '+winner+' IS OUT';
+ overlay.innerHTML='<div class="result"><small>'+ (mode==='winner'?'THE WINNER IS':'ELIMINATION ROUND '+(round+1)) +'</small><strong>'+title+'</strong><p>'+count+' fingers entered this round</p><button class="action" id="again">PLAY AGAIN</button></div>';
+ document.querySelector('#again').addEventListener('click',()=>{
+   if(mode==='winner'){reset();return}
+   round++;eliminated++;active.clear();phase='idle';hideOverlay();render();status.textContent='Place fingers for the next round';
+ });
+}
+function reset(){clearTimers();active.clear();phase='idle';round=0;eliminated=0;hideOverlay();render();status.textContent='Ready when you are'}
+function pointerDown(e){
+ if(phase==='result')return;
+ if(active.has(e.pointerId))return;
+ try{board.setPointerCapture(e.pointerId)}catch{}
+ active.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(phase==='countdown')cancelRound();
+ render();schedule();
+}
+function pointerUp(e){if(!active.has(e.pointerId))return;active.delete(e.pointerId);render();if(active.size)schedule();else{clearTimers();if(phase!=='result'){phase='idle';hideOverlay()}}}
+board.addEventListener('pointerdown',pointerDown);
+board.addEventListener('pointerup',pointerUp);
+board.addEventListener('pointercancel',pointerUp);
+board.addEventListener('lostpointercapture',pointerUp);
+modeBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;modeBtns.forEach(x=>x.classList.toggle('active',x===b));reset()}));
+startBtn.addEventListener('click',()=>{if(active.size)countdown();else{status.textContent='Place at least one finger first'}});resetBtn.addEventListener('click',reset);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+})();
+</script>
+</body></html>
