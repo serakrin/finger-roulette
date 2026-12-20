@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g"><stop stop-color="#29204f"/><stop offset="1" stop-color="#090817"/></radialGradient><filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><circle cx="256" cy="256" r="152" fill="none" stroke="#4df6ff" stroke-width="15" filter="url(#glow)"/><circle cx="256" cy="256" r="105" fill="none" stroke="#ff4fd8" stroke-width="12"/><circle cx="256" cy="256" r="57" fill="#9b7bff"/><path d="M256 126v58M386 256h-58M256 386v-58M126 256h58" stroke="#fff" stroke-width="15" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0c1411"/>
+  <circle cx="256" cy="256" r="196" fill="#1d3329"/>
+  <circle cx="256" cy="158" r="74" fill="none" stroke="#ffc53d" stroke-width="26"/>
+  <circle cx="158" cy="330" r="74" fill="none" stroke="#4df6ff" stroke-width="26"/>
+  <circle cx="354" cy="330" r="74" fill="none" stroke="#ff4fd8" stroke-width="26"/>
+  <text x="256" y="184" text-anchor="middle" font-family="system-ui, sans-serif" font-size="86" font-weight="900" fill="#ffc53d">1</text>
+  <text x="158" y="356" text-anchor="middle" font-family="system-ui, sans-serif" font-size="86" font-weight="900" fill="#4df6ff">2</text>
+  <text x="354" y="356" text-anchor="middle" font-family="system-ui, sans-serif" font-size="86" font-weight="900" fill="#ff4fd8">3</text>
+</svg>
